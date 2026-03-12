@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคลินิกแพทย์แผนไทย</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Role Selection Modal -->
+    <div id="roleModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <i class="fas fa-users-cog"></i>
+                <h2>เลือกประเภทผู้ใช้งาน</h2>
+            </div>
+            <div id="roleOptions" class="role-options">
+                <button class="role-btn public" onclick="selectRole('public')">
+                    <i class="fas fa-user"></i>
+                    <span>ประชาชนทั่วไป (บุคคลทั่วไป)</span>
+                    <small>ตรวจสอบธาตุ / อ่านความรู้พื้นฐาน</small>
+                </button>
+                <button class="role-btn member" onclick="selectRole('member')">
+                    <i class="fas fa-user-circle"></i>
+                    <span>สมาชิก (ผู้ป่วย)</span>
+                    <small>รับคำปรึกษา / แชทกับแพทย์</small>
+                </button>
+                <button class="role-btn staff" onclick="selectRole('staff')">
+                    <i class="fas fa-user-md"></i>
+                    <span>เจ้าหน้าที่</span>
+                    <small>บันทึกข้อมูล / จัดการระบบ</small>
+                </button>
+            </div>
+
+            <!-- Staff Login Form (Initially Hidden) -->
+            <div id="staffLoginForm" class="login-form-container" style="display:none; margin-top:20px;">
+                <h3><i class="fas fa-lock"></i> เจ้าหน้าที่เข้าสู่ระบบ</h3>
+                <div class="form-group">
+                    <input type="text" id="staffUsername" placeholder="ชื่อผู้ใช้งาน (Username)">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="staffPassword" placeholder="รหัสผ่าน (Password)">
+                </div>
+                <div class="form-row" style="gap:10px; justify-content: center;">
+                    <button type="button" class="btn-check" onclick="checkStaffLogin()"
+                        style="width: auto; padding: 10px 30px;">เข้าสู่ระบบ</button>
+                    <button type="button" class="btn-check" onclick="cancelLogin('staffLoginForm')"
+                        style="width: auto; padding: 10px 30px; background:#ccc; color:#333; box-shadow:none;">ยกเลิก</button>
+                </div>
+            </div>
+
+            <!-- Member Login Form (Initially Hidden) -->
+            <div id="memberLoginForm" class="login-form-container" style="display:none; margin-top:20px;">
+                <h3><i class="fas fa-sign-in-alt"></i> สมาชิกเข้าสู่ระบบ</h3>
+                <div class="form-group">
+                    <input type="text" id="memberUsername" placeholder="บัญชีผู้ใช้ (Username)">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="memberPassword" placeholder="รหัสผ่าน (Password)">
+                </div>
+                <div class="form-row" style="gap:10px; justify-content: center;">
+                    <button type="button" class="btn-check" onclick="checkMemberLogin()"
+                        style="width: auto; padding: 10px 30px;">เข้าสู่ระบบ</button>
+                    <button type="button" class="btn-check" onclick="cancelLogin('memberLoginForm')"
+                        style="width: auto; padding: 10px 30px; background:#ccc; color:#333; box-shadow:none;">ยกเลิก</button>
+                </div>
+                <p style="margin-top: 15px; font-size: 0.9rem;">ยังไม่มีบัญชี? <a href="#" onclick="toggleRegisterForm(true)" style="color: var(--secondary-color); font-weight: bold;">ลงทะเบียนที่นี่</a></p>
+            </div>
+
+            <!-- Member Register Form (Initially Hidden) -->
+            <div id="memberRegisterForm" class="login-form-container" style="display:none; margin-top:20px;">
+                <h3><i class="fas fa-user-plus"></i> ลงทะเบียนสมาชิกใหม่</h3>
+                <div class="form-group">
+                    <input type="text" id="regName" placeholder="ชื่อ-นามสกุล (Name)">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="regUsername" placeholder="บัญชีผู้ใช้ (Username) *ภาษาอังกฤษและตัวเลขเท่านั้น">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="regPassword" placeholder="รหัสผ่าน (Password) *ภาษาอังกฤษและตัวเลขเท่านั้น">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="regConfirmPassword" placeholder="ยืนยันรหัสผ่าน (Confirm Password)">
+                </div>
+                <div class="form-row" style="gap:10px; justify-content: center;">
+                    <button type="button" class="btn-check" onclick="registerMember()"
+                        style="width: auto; padding: 10px 30px; background: var(--success-color);">สมัครสมาชิก</button>
+                    <button type="button" class="btn-check" onclick="toggleRegisterForm(false)"
+                        style="width: auto; padding: 10px 30px; background:#ccc; color:#333; box-shadow:none;">ยกเลิก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="container header-content">
+            <div class="header-title">
+                <h1><i class="fas fa-seedling"></i> คลินิกการแพทย์แผนไทย</h1>
+                <p>ระบบบันทึกและตรวจสอบธาตุเจ้าเรือน</p>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <div class="container nav-container">
+                <button class="nav-btn active" onclick="showSection('home-section')">
+                    <i class="fas fa-home"></i> หน้าหลัก
+                </button>
+                <button class="nav-btn" onclick="showSection('about-section')">
+                    <i class="fas fa-info-circle"></i> เกี่ยวกับเรา
+                </button>
+                <button class="nav-btn" onclick="showSection('services-section')">
+                    <i class="fas fa-hand-holding-heart"></i> บริการ
+                </button>
+                <button class="nav-btn" onclick="showSection('knowledge-section')">
+                    <i class="fas fa-book"></i> คลังความรู้
+                </button>
+                <button class="nav-btn" onclick="showSection('check-section')">
+                    <i class="fas fa-stethoscope"></i> ตรวจธาตุ
+                </button>
+                <button id="nav-booking" class="nav-btn" onclick="showSection('booking-section')" style="display: none;">
+                    <i class="fas fa-calendar-check"></i> จองคิว
+                </button>
+                <button id="nav-record" class="nav-btn" onclick="showSection('record-section')">
+                    <i class="fas fa-file-medical"></i> บันทึก
+                </button>
+                <button id="nav-logout" class="nav-btn" onclick="logoutUser()" style="display: none; background-color: #ffebee; color: #d32f2f; border-color: #ffcdd2;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </button>
+
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Section 0: Home (Welcome) -->
+        <section id="home-section" class="content-section">
+            <div class="hero-card">
+                <div class="hero-content">
+                    <h1>ยินดีต้อนรับสู่คลินิกการแพทย์แผนไทย</h1>
+                    <p>ดูแลสุขภาพด้วยภูมิปัญญาไทย ผสานองค์ความรู้ธาตุเจ้าเรือนและการรักษาแบบองค์รวม</p>
+                    <button class="hero-btn" onclick="showSection('check-section')">
+                        <i class="fas fa-stethoscope"></i> ตรวจธาตุเจ้าเรือนทันที
+                    </button>
+                    <button class="hero-btn secondary" onclick="showSection('services-section')">
+                        <i class="fas fa-hands-helping"></i> ดูบริการของเรา
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 0.1: About Us -->
+        <section id="about-section" class="content-section" style="display: none;">
+            <div class="card">
+                <h2><i class="fas fa-info-circle"></i> เกี่ยวกับเรา (About Us)</h2>
+                <div class="about-content">
+                    <div class="history-block">
+                        <h3><i class="fas fa-landmark"></i> ประวัติความเป็นมา</h3>
+                        <p>คลินิกการแพทย์แผนไทยของเราก่อตั้งขึ้นด้วยความมุ่งมั่นที่จะสืบสานและพัฒนาศาสตร์การแพทย์แผนไทยให้เป็นที่พึ่งของชุมชน
+                            มุ่งเน้นการรักษาแบบองค์รวม (Dis holistic) ที่ดูแลทั้งร่างกาย จิตใจ และจิตวิญญาณ
+                            โดยยึดหลักธรรมานามัย
+                            และจรรยาบรรณวิชาชีพอย่างเคร่งครัด</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top:40px; text-align:center;"><i class="fas fa-user-md"></i> ทีมแพทย์และบุคลากร</h3>
+                <div class="team-grid">
+                    <div class="team-card">
+                        <div class="team-icon">
+                            <img src="images/doctor_profile.jpg" alt="นายรุ่งศิริ ศรีสุข">
+                        </div>
+                        <h4>นายรุ่งศิริ ศรีสุข</h4>
+                        <p class="role">แพทย์แผนไทยปฏิบัติการ</p>
+                        <ul class="license-list"
+                            style="list-style:none; padding:0; font-size:0.9rem; color:#666; margin-top:10px;">
+                            <li><i class="fas fa-certificate" style="color:#e25822;"></i> เวชกรรมไทย: พท.ว.25771</li>
+                            <li><i class="fas fa-mortar-pestle" style="color:#4caf50;"></i> เภสัชกรรมไทย: พท.ภ.33013
+                            </li>
+                            <li><i class="fas fa-hands" style="color:#ff9800;"></i> นวดไทย: พท.น.8052</li>
+                            <li><i class="fas fa-baby" style="color:#e91e63;"></i> ผดุงครรภ์ไทย: พท.ผ.13609</li>
+                        </ul>
+                    </div>
+                    <!-- Add more team members if needed here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 0.2: Services -->
+        <section id="services-section" class="content-section" style="display: none;">
+            <div class="card">
+                <h2><i class="fas fa-clinic-medical"></i> บริการของเรา (Services)</h2>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-user-check"></i></div>
+                        <h3>เวชกรรมแผนไทย</h3>
+                        <p>การตรวจวินิจฉัยโรคตามหลักสมุฏฐานธาตุ สาเหตุของการเกิดโรค จ่ายยาสมุนไพร และให้คำแนะนำสุขภาพ
+                        </p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-spa"></i></div>
+                        <h3>หัตถเวชกรรม (นวดไทย)</h3>
+                        <p>นวดรักษาอาการปวดเมื่อย นิ้วล็อค ไหล่ติด ไมเกรน นวดฟื้นฟูอัมพฤกษ์ อัมพาต ประคบสมุนไพร</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-mortar-pestle"></i></div>
+                        <h3>เภสัชกรรมแผนไทย</h3>
+                        <p>บริการปรุงยาเฉพาะราย (Personalized Medicine) ยาต้ม ยาผง ยาลูกกลอน สมุนไพรคุณภาพ</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-baby-carriage"></i></div>
+                        <h3>ผดุงครรภ์แผนไทย</h3>
+                        <p>การดูแลมารดาหลังคลอด การทับหม้อเกลือ การอยู่ไฟ ช่วยขับน้ำคาวปลา และฟื้นฟูมดลูก</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 0.3: Knowledge Base -->
+        <section id="knowledge-section" class="content-section" style="display: none;">
+            <div class="card">
+                <h2><i class="fas fa-book-reader"></i> คลังความรู้สมุนไพรใกล้ตัว</h2>
+                <div class="search-box-container" style="justify-content:center; margin-bottom: 20px;">
+                    <input type="text" id="herbSearch" class="search-input" placeholder="ค้นหาสมุนไพร..."
+                        onkeyup="filterHerbs()">
+                </div>
+                <div id="herbGrid" class="herb-grid">
+                    <!-- JS will populate herbs -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Check Element -->
+        <section id="check-section" class="content-section" style="display: none;">
+            <div class="card form-card">
+                <h2><i class="fas fa-calendar-alt"></i> ตรวจสอบธาตุเจ้าเรือน</h2>
+                <form id="elementForm">
+                    <div class="form-group">
+                        <label>วันเดือนปีเกิด</label>
+                        <div class="date-inputs">
+                            <select id="birthDay" required>
+                                <option value="" disabled selected>วัน</option>
+                                <!-- JS will populate days -->
+                            </select>
+                            <select id="birthMonth" required>
+                                <option value="" disabled selected>เดือน</option>
+                                <option value="0">มกราคม</option>
+                                <option value="1">กุมภาพันธ์</option>
+                                <option value="2">มีนาคม</option>
+                                <option value="3">เมษายน</option>
+                                <option value="4">พฤษภาคม</option>
+                                <option value="5">มิถุนายน</option>
+                                <option value="6">กรกฎาคม</option>
+                                <option value="7">สิงหาคม</option>
+                                <option value="8">กันยายน</option>
+                                <option value="9">ตุลาคม</option>
+                                <option value="10">พฤศจิกายน</option>
+                                <option value="11">ธันวาคม</option>
+                            </select>
+                            <input type="number" id="birthYear" placeholder="พ.ศ." min="2400" max="2600" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-check">ตรวจดูธาตุเจ้าเรือน</button>
+                </form>
+            </div>
+
+            <div id="resultSection" class="result-section hidden">
+                <div class="card result-card">
+                    <div class="element-header">
+                        <div class="element-icon" id="elementIcon"></div>
+                        <h2 id="elementName">ธาตุ...</h2>
+                        <p class="subtitle" id="elementDateRange">ช่วงเดือนเกิด: ...</p>
+                    </div>
+
+                    <div class="content-grid">
+                        <div class="content-item characteristic">
+                            <h3><i class="fas fa-user"></i> ลักษณะทั่วไป</h3>
+                            <p id="elementTrait">Loading...</p>
+                        </div>
+                        <div class="content-item food">
+                            <h3><i class="fas fa-utensils"></i> อาหารที่เหมาะสม</h3>
+                            <p id="elementFood">Loading...</p>
+                        </div>
+                        <div class="content-item herb">
+                            <h3><i class="fas fa-leaf"></i> สมุนไพรประจำธาตุ</h3>
+                            <p id="elementHerb">Loading...</p>
+                        </div>
+                        <div class="content-item caution">
+                            <h3><i class="fas fa-exclamation-triangle"></i> ข้อควรระวัง</h3>
+                            <p id="elementCaution">Loading...</p>
+                        </div>
+                    </div>
+
+                    <div class="extra-knowledge">
+                        <h3><i class="fas fa-book-medical"></i> เกร็ดความรู้เพิ่มเติม</h3>
+                        <div id="elementExtra">Loading...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Knowledge Display -->
+            <div class="element-intro-card">
+                <h2><i class="fas fa-question-circle"></i> ธาตุเจ้าเรือน คืออะไร?</h2>
+                <p>
+                    <strong>"ธาตุเจ้าเรือน"</strong> คือ องค์ประกอบหลักตามธรรมชาติที่รวมตัวกันขึ้นมาเป็นร่างกายของมนุษย์
+                    ประกอบด้วย 4 ธาตุ ได้แก่
+                    <span style="color:#8b4513; font-weight:bold;">ดิน</span>,
+                    <span style="color:#0077be; font-weight:bold;">น้ำ</span>,
+                    <span style="color:#a4c639; font-weight:bold;">ลม</span>, และ
+                    <span style="color:#e25822; font-weight:bold;">ไฟ</span>
+                </p>
+                <p>
+                    ตามทฤษฎีการแพทย์แผนไทย เชื่อว่ามนุษย์ทุกคนจะมีธาตุทั้ง 4 นี้อยู่ในร่างกาย แต่จะมี
+                    <strong>"ธาตุหลัก"</strong> หรือธาตุประจำตัวที่เด่นชัดกว่าธาตุอื่น ๆ
+                    ซึ่งถูกกำหนดโดย <strong>"เดือนเกิด"</strong> เรียกว่าธาตุเจ้าเรือน
+                </p>
+                <p>
+                    การรู้จักธาตุเจ้าเรือนของตนเอง จะเปรียบเสมือนการรู้จัก <i class="fas fa-key"></i>
+                    <strong>"กุญแจสำคัญ"</strong> ในการดูแลสุขภาพ
+                    ช่วยให้เราสามารถเลือกรับประทานอาหาร รสยา และพฤติกรรมที่ <strong>"สมดุล"</strong> กับร่างกาย
+                    เพื่อป้องกันการเจ็บป่วยและส่งเสริมสุขภาพให้แข็งแรงตามธรรมชาติ
+                </p>
+            </div>
+
+            <div id="allElementsKnowledge" class="all-elements-container">
+                <!-- JS Will Populate -->
+            </div>
+        </section>
+
+        <!-- Section 3: Booking System -->
+        <section id="booking-section" class="content-section" style="display: none;">
+            <div class="card">
+                <h2><i class="fas fa-calendar-alt"></i> ระบบจองคิวประจำวัน</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 20px;">จองคิวล่วงหน้าสำหรับ <strong>"วันนี้"</strong> เท่านั้น (ระบบจะเปิดรับคิวใหม่ทุกเที่ยงคืน)<br>
+                <small>จันทร์-ศุกร์ (17:00-20:00) | เสาร์-อาทิตย์ (09:00-16:00)</small></p>
+                
+                <div id="bookingDatesContainer" class="booking-grid">
+                    <!-- Dates will be generated here by JS -->
+                </div>
+            </div>
+            
+            <!-- Staff Settings (Only visible to Staff) -->
+            <div id="staffBookingControls" class="card" style="display: none; border-top: 5px solid var(--secondary-color);">
+                <h3><i class="fas fa-cog"></i> จัดการคิว (สำหรับเจ้าหน้าที่)</h3>
+                <p>เลือกวันที่ด้านบนเพื่อดูรายละเอียดผู้จอง หรือเปิด/ปิดรับคิวในแต่ละช่วงเวลา</p>
+                <div id="staffBookingDetails" class="staff-booking-details">
+                    <p style="text-align:center; color:#888;">กรุณาคลิกเลือกวันที่จากปฏิทินด้านบน</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Doctor Record -->
+        <section id="record-section" class="content-section" style="display: none;">
+            <div class="card">
+                <h2><i class="fas fa-file-medical-alt"></i> บันทึกเวชระเบียนผู้ป่วย</h2>
+                <form id="doctorForm">
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label>เลขบัตรประชาชน</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" id="p_id_card" maxlength="13" required placeholder="เลข 13 หลัก"
+                                    style="flex: 1;">
+                                <button type="button" class="btn-check" onclick="checkPatientID()"
+                                    style="width: 40px; padding: 0; display: flex; align-items: center; justify-content: center;"
+                                    title="ตรวจสอบ">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group half">
+                            <label>วันเดือนปีเกิด</label>
+                            <div class="date-inputs">
+                                <select id="p_birthDay" required>
+                                    <option value="" disabled selected>วัน</option>
+                                    <!-- JS will populate -->
+                                </select>
+                                <select id="p_birthMonth" required>
+                                    <option value="" disabled selected>เดือน</option>
+                                    <option value="มกราคม">มกราคม</option>
+                                    <option value="กุมภาพันธ์">กุมภาพันธ์</option>
+                                    <option value="มีนาคม">มีนาคม</option>
+                                    <option value="เมษายน">เมษายน</option>
+                                    <option value="พฤษภาคม">พฤษภาคม</option>
+                                    <option value="มิถุนายน">มิถุนายน</option>
+                                    <option value="กรกฎาคม">กรกฎาคม</option>
+                                    <option value="สิงหาคม">สิงหาคม</option>
+                                    <option value="กันยายน">กันยายน</option>
+                                    <option value="ตุลาคม">ตุลาคม</option>
+                                    <option value="พฤศจิกายน">พฤศจิกายน</option>
+                                    <option value="ธันวาคม">ธันวาคม</option>
+                                </select>
+                                <input type="number" id="p_birthYear" placeholder="พ.ศ." min="2400" max="2600" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label>ชื่อ</label>
+                            <input type="text" id="p_firstname" required>
+                        </div>
+                        <div class="form-group half">
+                            <label>นามสกุล</label>
+                            <input type="text" id="p_lastname" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>เบอร์โทรศัพท์</label>
+                        <input type="tel" id="p_phone" placeholder="0xx-xxx-xxxx">
+                    </div>
+
+                    <div class="form-group">
+                        <label>อาการสำคัญ (Chief Complaint)</label>
+                        <textarea id="p_cc" rows="2" required placeholder="อาการหลักที่ทำให้มาพบแพทย์"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>อาการร่วม</label>
+                        <textarea id="p_symptoms" rows="2" placeholder="อาการอื่นๆ ที่เกี่ยวข้อง"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>การวินิจฉัยโรคทางการแพทย์แผนไทย</label>
+                        <input type="text" id="p_diagnosis" placeholder="เช่น ลมปลายปัตฆาตสัญญาณ 4 หลัง">
+                    </div>
+                    <div class="form-group">
+                        <label>บันทึกการจ่ายยา / การรักษา</label>
+                        <textarea id="p_rx" rows="3" placeholder="รายการยา หรือ หัตถการที่ทำ"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>คำแนะนำ</label>
+                        <textarea id="p_advice" rows="3" placeholder="การปฏิบัติตัว ฤาษีดัดตน ฯลฯ"></textarea>
+                    </div>
+                    <button type="submit" class="btn-check save-btn"><i class="fas fa-save"></i> บันทึกข้อมูล</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Section 3: Patient Search -->
+
+
+        <!-- Summary Section (Staff Only) -->
+
+    </main>
+
+    <!-- Chat Widget (Hidden by default, shown for Staff and Members) -->
+    <div id="chatWidgetContainer" class="chat-widget-container" style="display: none;">
+        <!-- Chat FAB Button -->
+        <button id="chatFabBtn" class="chat-fab-btn" onclick="toggleChatWindow()">
+            <i class="fas fa-comment-dots"></i>
+            <span id="chatUnreadBadge" class="chat-badge" style="display: none;">0</span>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chatWindow" class="chat-window">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <i class="fas fa-comments"></i>
+                    <h3 id="chatHeaderTitle">ติดต่อเจ้าหน้าที่</h3>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="chatBackBtn" class="chat-icon-btn" style="display: none;" onclick="showChatList()"><i class="fas fa-arrow-left"></i></button>
+                    <button class="chat-icon-btn" onclick="toggleChatWindow()"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            
+            <!-- Staff Chat List View (Used only by Staff to select user) -->
+            <div id="chatListView" class="chat-list-view" style="display: none;">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Single Chat View (Used by Member and Staff) -->
+            <div id="chatConversationView" class="chat-conversation-view">
+                <div id="chatMessages" class="chat-messages">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInputMessage" placeholder="พิมพ์ข้อความ..." onkeypress="handleChatKeyPress(event)">
+                    <button id="chatSendBtn" class="chat-send-btn" onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Booking Modal (For Members) -->
+    <div id="bookingModal" class="modal-overlay" style="display:none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <i class="fas fa-notes-medical" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                <h2 id="bookingModalTitle" style="font-size: 1.5rem;">ยืนยันการจองคิว</h2>
+            </div>
+            <div class="form-group" style="text-align: left;">
+                <label>เวลาที่เลือก:</label>
+                <input type="text" id="bookingTimeSlot" readonly style="background: #fdfdfd; font-weight: bold; color: var(--primary-color);">
+                <input type="hidden" id="bookingDateHidden">
+                <input type="hidden" id="bookingSlotIdHidden">
+            </div>
+            <div class="form-group" style="text-align: left;">
+                <label>เบอร์โทรศัพท์ติดต่อกลับ <span style="color:red">*</span></label>
+                <input type="tel" id="bookingPhone" placeholder="08x-xxx-xxxx" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                <small style="color: #666; display: block; margin-top: 5px;">*ใช้สำหรับเจ้าหน้าที่โทรติดตามนัด (แสดงให้เจ้าหน้าที่เห็นเท่านั้น)</small>
+            </div>
+            <div class="form-group" id="symptomsGroup" style="text-align: left; margin-top: 15px;">
+                <label>อาการเบื้องต้นที่ต้องการมารักษา <span style="color:red">*</span></label>
+                <textarea id="bookingSymptoms" rows="3" placeholder="ระบุอาการของคุณ เช่น ปวดหลังคอ, ปวดร้าวลงขา..." required></textarea>
+                <small style="color: #666; display: block; margin-top: 5px;">*ข้อมูลอาการจะแสดงให้เจ้าหน้าที่เห็นเท่านั้น</small>
+            </div>
+            <div class="form-row" style="gap:10px; justify-content: center; margin-top: 25px;">
+                <button type="button" class="btn-check" onclick="submitBooking()"
+                    style="width: auto; padding: 10px 30px; background: var(--secondary-color);">ยืนยันการจอง</button>
+                <button type="button" class="btn-check" onclick="closeBookingModal()"
+                    style="width: auto; padding: 10px 30px; background:#ccc; color:#333; box-shadow:none;">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <p>พัฒนาโดย นายรุ่งศิริ ศรีสุข ตำแหน่ง แพทย์แผนไทย</p>
+        <p>สอบถามติดต่อได้ที่ 0864937075</p>
+    </footer>
+
+    <script src="data.js"></script>
+
+    <!-- Firebase SDK (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
